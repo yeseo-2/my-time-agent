@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeciTime – Year.SAP@Beat & WT (Perfect Edition)</title>
+  <style>
+    :root{
+      --bg:#0b0b0f; --panel:#121218; --ink:#e7e7ee; --muted:#9aa0a6; --ring:#23232b; --accent:#e7e7ee; 
+      --wt-accent:#4ade80; --wt-break:#9aa0a6; --wt-overtime:#ef4444; --wt-overtime-bg:#451a1a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,sans-serif;color:var(--ink);background:radial-gradient(1200px 800px at 80% -10%,#1f1f2a 0%, #0b0b0f 50%  ),var(--bg);}    
+    .wrap{max-width:980px;margin:40px auto;padding:20px}
+    .grid{display:grid;gap:20px;grid-template-columns:1fr;}
+    @media(min-width:900px){.grid{grid-template-columns:1.1fr .9fr}}
+    .card{background:color-mix(in oklab,var(--panel) 92%, #000 8%);border:1px solid var(--ring);border-radius:20px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .chip{font-size:12px;padding:4px 8px;border-radius:999px;background:#1a1b21;border:1px solid #2a2b35;color:#c9cbd6}
+    .big{font-weight:800;font-size:56px;letter-spacing:-1px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .muted{color:var(--muted)}
+    
+    .bar{height:10px;border-radius:8px;background:#1e1e27;overflow:hidden;position:relative}
+    .bar>span{display:block;height:100%;background:var(--accent);width:0;transition:width 0.2s linear, background-color 0.5s ease}
+    
+    /* 8 WT Blocks Styles */
+    .wt-block {
+      flex: 1; height: 18px; background: #1e1e27; border-radius: 4px; overflow: hidden; position: relative;
+    }
+    .wt-block > span {
+      display: block; height: 100%; width: 0%; transition: width 0.2s linear, background-color 0.3s ease;
+    }
+
+    .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .pair{border:1px solid var(--ring);border-radius:14px;padding:12px;background:#12131a}
+    .pair b{display:block;font-size:13px;color:#cdd0da;text-transform:uppercase;letter-spacing:.08em}
+    .pair span{display:block;font-size:22px;margin-top:4px}
+    .controls{display:grid;gap:14px}
+    .controls .group{border:1px solid var(--ring);border-radius:16px;padding:12px;background:#12131a}
+    .controls .group label{display:block;font-size:12px;color:#b7bbc6;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+    select,button,input{background:#0f1016;color:#e8eaf1;border:1px solid #2b2d38;border-radius:12px;padding:10px 12px;font-size:14px;transition:background 0.2s}
+    button{cursor:pointer;}
+    button:hover{background:#1a1b22;}
+    .foot{font-size:12px;color:#a4a9b3;margin-top:6px; line-height:1.4;}
+    .title{font-size:14px;color:#c8cbd6;text-transform:uppercase;letter-spacing:.16em}
+
+    /* WT Foldable Menu Styles */
+    .wt-menu{display:none; gap:8px; margin-top:12px; padding-top:12px; border-top:1px dashed #2a2b35; justify-content:flex-end;}
+    .wt-menu.open{display:flex;}
+    .btn-pause{color:#e2e8f0; background:#1e293b; border-color:#334155;}
+    .btn-pause:hover{background:#334155;}
+    .btn-finish{color:#67e8f9; background:#164e63; border-color:#083344;} 
+    .btn-finish:hover{background:#083344;}
+    .btn-reset{color:#fca5a5; background:#451a1a; border-color:#7f1d1d;}
+    .btn-reset:hover{background:#7f1d1d;}
+
+    /* Log Styles */
+    .log-item { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#12131a; border:1px solid #2b2d38; border-radius:10px; margin-bottom:8px; font-size:13px; }
+
+    /* Custom Modal Overlay Styles */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85); z-index: 1000;
+      display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal {
+      background: #15161d; border: 1px solid #2b2d38;
+      border-radius: 20px; padding: 30px; text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+      max-width: 380px; width: 90%;
+    }
+
+    @media (max-width: 720px){
+      .wrap{margin:20px auto;padding:14px}
+      .grid{grid-template-columns:1fr}
+      .card{padding:16px;border-radius:16px}
+      .big{font-size:42px}
+      .cols{grid-template-columns:1fr}
+      .pair span{font-size:20px}
+      select,button,input{padding:12px 12px;font-size:16px}
+    }
+    
+    .compact .wrap{padding:10px}
+    .compact .big{font-size:36px}
+    .compact .pair{padding:10px}
+    .compact .card{padding:14px}
+  </style>
+</head>
+<body>
+  
+  <!-- 🎉 1. 8 WT 도달 축하 모달 🎉 -->
+  <div id="otModal" class="modal-overlay">
+    <div class="modal">
+      <div style="font-size:28px; margin-bottom:12px;">🎉 <span style="font-weight:800; color:var(--wt-accent);">축 퇴근 축</span> 🎉</div>
+      <div style="margin-bottom:24px; color:#c8cbd6; font-size:16px;">수고하셨습니다!<br>연장근무가 필요하십니까?</div>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button id="btnOtYes" style="background:#451a1a; color:#fca5a5; border-color:#7f1d1d; flex:1; font-weight:bold; padding:14px;">예 (연장근무)</button>
+        <button id="btnOtNo" style="background:#1e293b; color:#e2e8f0; border-color:#334155; flex:1; padding:14px;">아니오 (퇴근)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⚠️ 2. 퇴근 이중 확인 모달 ⚠️ -->
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal">
+      <div style="font-size:24px; margin-bottom:12px; color:var(--wt-accent);">정말 퇴근하시겠습니까?</div>
+      <div style="margin-bottom:24px; color:#c8cbd6; font-size:14px;">현재까지의 WT가 영구 기록되며<br>타이머가 초기화됩니다.</div>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button id="btnConfirmYes" style="background:#164e63; color:#67e8f9; border-color:#083344; flex:1; font-weight:bold; padding:12px;">퇴근 기록</button>
+        <button id="btnConfirmNo" style="background:#1e293b; color:#e2e8f0; border-color:#334155; flex:1; padding:12px;">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🚨 3. 리셋(초기화) 모달 🚨 -->
+  <div id="resetModal" class="modal-overlay">
+    <div class="modal">
+      <div style="font-size:24px; margin-bottom:12px; color:#ef4444;">정말 초기화하시겠습니까?</div>
+      <div style="margin-bottom:24px; color:#c8cbd6; font-size:14px;">진행 상황이 기록되지 않고<br>모든 데이터가 완전히 날아갑니다.</div>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button id="btnResetYes" style="background:#451a1a; color:#fca5a5; border-color:#7f1d1d; flex:1; font-weight:bold; padding:12px;">초기화</button>
+        <button id="btnResetNo" style="background:#1e293b; color:#e2e8f0; border-color:#334155; flex:1; padding:12px;">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div class="title">DeciTime v2.0 • Year.SAP@Beat</div>
+      <div class="chip" id="tick"></div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Visual + readout -->
+      <section class="card">
+        <div class="row" style="margin-bottom:8px">
+          <span class="chip" id="modeChip">LOCAL mode</span>
+          <span class="chip" id="indexChip">Beat 0–999</span>
+          <span class="chip" id="roundChip">floor</span>
+        </div>
+
+        <div id="deciBlock">
+          <div class="big mono" id="label">YYYY.SAP@BBB</div>
+          
+          <!-- ★ 직관적 지나간 퍼센트 패널 (Passed) ★ -->
+          <div class="row" style="margin-top: 16px; gap: 24px; padding: 14px; background: #12131a; border-radius: 12px; border: 1px solid #2b2d38;">
+            <div style="flex: 1; text-align: center;">
+              <div class="muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">Year Passed</div>
+              <div style="font-size: 20px; font-weight: 600; color: #67e8f9;" id="remYear">--%</div>
+            </div>
+            <div style="flex: 1; text-align: center; border-left: 1px solid #2b2d38;">
+              <div class="muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">Day Passed</div>
+              <div style="font-size: 20px; font-weight: 600; color: #4ade80;" id="remDay">--%</div>
+            </div>
+          </div>
+
+          <div style="margin:20px 0 6px" class="muted">Beat progress</div>
+          <div class="bar"><span id="beatBar"></span></div>
+
+          <div class="cols" style="margin-top:18px">
+            <div class="pair"><b>Year</b><span id="year">—</span></div>
+            <div class="pair"><b>Progress</b><span id="progress">—</span></div>
+            <div class="pair"><b>Sector</b><span id="sector">—</span></div>
+            <div class="pair"><b>Arc</b><span id="arc">—</span></div>
+            <div class="pair"><b>Point</b><span id="point">—</span></div>
+            <div class="pair"><b>Beat</b><span id="beat">—</span></div>
+          </div>
+        </div>
+
+        <hr style="margin:26px 0;border:0;border-top:1px solid var(--ring)">
+
+        <!-- WT (WorkTime) Block -->
+        <div id="wtBlock">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="title" style="color:var(--wt-accent)">WorkTime (WT) Tracker</div>
+            <button id="wtMainBtn" style="color:var(--wt-accent); border-color:#2a3a30; background:#0b1510;">Start WT</button>
+          </div>
+          
+          <div class="big mono" id="wtLabel" style="font-size: 46px; color:#ffffff;">0.00 WT</div>
+          <div class="muted" id="wtSub" style="margin-top: 6px; font-variant-numeric: tabular-nums;">Goal: 8.00 WT (Auto-pauses dynamically during set breaks)</div>
+          
+          <!-- ★ 8 Blocks Container ★ -->
+          <div id="wtBlockContainer" style="display:flex; gap:6px; margin-top:14px;"></div>
+
+          <!-- Hidden Controls -->
+          <div id="wtControls" class="wt-menu">
+            <button id="wtPauseBtn" class="btn-pause">Pause</button>
+            <button id="wtFinishBtn" class="btn-finish" style="display:none;">퇴근</button>
+            <button id="wtResetBtn" class="btn-reset">Reset</button>
+          </div>
+
+          <!-- ★ Work Logs (퇴근 기록) ★ -->
+          <div id="wtLogArea" style="margin-top:24px; display:none;">
+            <div class="title" style="margin-bottom: 12px; color:#a4a9b3;">Work Logs (Uneditable)</div>
+            <div id="wtLogList"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT: Controls + help + diagnostics -->
+      <aside class="card">
+        <div class="controls">
+
+          <!-- ★ DEV MODE LOCK ★ -->
+          <div class="group" id="devLockGroup" style="border-color: #334155;">
+             <label>Developer Mode</label>
+             <button id="btnUnlockDev" style="width:100%; background:#1e293b; color:#cbd5e1; border-color:#334155;">🔒 Unlock DEV Tools</button>
+          </div>
+          
+          <!-- ★ DEV MODE: TIME MULTIPLIER (Hidden by default) ★ -->
+          <div class="group" id="devToolsGroup" style="border-color: #ef4444; background: #220f0f; display:none;">
+            <label style="color: #fca5a5;">[DEV] Time Multiplier (Unlocked)</label>
+            <div style="display:flex; gap:8px;">
+              <button id="btn1x" style="flex:1; background:#451a1a; color:#fca5a5; border-color:#7f1d1d;">1x</button>
+              <button id="btn100x" style="flex:1; background:#0f1016; color:#fca5a5; border-color:#7f1d1d;">100x</button>
+              <button id="btn1000x" style="flex:1; background:#0f1016; color:#fca5a5; border-color:#7f1d1d;">1000x</button>
+            </div>
+            <div class="foot" style="color:#fca5a5; margin-top:8px;">
+              * 1000x 배속: 8시간이 약 28초 만에 지나갑니다.<br>
+              * 8 WT 도달 시 팝업 및 연장근무 테스트용.
+            </div>
+          </div>
+
+          <!-- ★ BREAK SETTINGS ★ -->
+          <div class="group">
+            <label>Break & Meal Settings</label>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+               <div>
+                  <span class="muted" style="font-size:11px; display:block; margin-bottom:4px;">Lunch Start (After WT)</span>
+                  <input type="number" id="cfgLunchStart" value="3" step="0.5" style="width:100%;">
+               </div>
+               <div>
+                  <span class="muted" style="font-size:11px; display:block; margin-bottom:4px;">Lunch Dur. (Hours)</span>
+                  <input type="number" id="cfgLunchDur" value="1" step="0.5" style="width:100%;">
+               </div>
+               <div>
+                  <span class="muted" style="font-size:11px; display:block; margin-bottom:4px;">Dinner Start (After WT)</span>
+                  <input type="number" id="cfgDinnerStart" value="8" step="0.5" style="width:100%;">
+               </div>
+               <div>
+                  <span class="muted" style="font-size:11px; display:block; margin-bottom:4px;">Dinner Dur. (Hours)</span>
+                  <input type="number" id="cfgDinnerDur" value="0" step="0.5" style="width:100%;">
+               </div>
+            </div>
+            <div class="foot">설정된 휴식 시간에는 WT 타이머가 자동으로 일시정지(회색)됩니다.</div>
+          </div>
+
+          <div class="group">
+            <label>Timezone for Beat</label>
+            <select id="tz">
+              <option value="LOCAL">LOCAL (your device)</option>
+              <option value="BMT">BMT (UTC+1)</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+          <div class="group">
+            <label>Beat indexing</label>
+            <select id="index">
+              <option value="zero">0–999</option>
+              <option value="one">1–1000</option>
+            </select>
+          </div>
+          <div class="group">
+            <label>Mobile Compact</label>
+            <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="compact"> Reduce spacing & sizes</label>
+          </div>
+
+          <div class="foot">Definition: <span class="mono">YYYY.SAP@BBB</span> where S/A/Point are decimal digits of the <u>UTC year progress</u>. <br><br><b>1 WT (위트)</b> = 1 Hour of work = 1 Block.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    
+    // DOM 최적화
+    const setText = (id, value) => { 
+      const el = $(id); 
+      if (el && el.textContent !== String(value)) {
+        el.textContent = value; 
+      }
+    };
+    const setStyle = (id, prop, value) => {
+      const el = $(id);
+      if (el && el.style[prop] !== value) {
+        el.style[prop] = value;
+      }
+    };
+
+    function isLeap(y){return (y%4===0 && y%100!==0) || (y%400===0)}
+    function secondsInYear(y){return (isLeap(y)?366:365)*24*3600}
+    function secondsSinceYearStartUTC(d){const y=d.getUTCFullYear();const start=Date.UTC(y,0,1,0,0,0);return (d.getTime()-start)/1000}
+    function bmtDate(d){return new Date(d.getTime()+1*3600*1000)}
+
+    // State
+    const state = { 
+      tzMode:'LOCAL', indexing:'zero', roundMode:'floor', compact:false,
+      wtStatus: 'IDLE',
+      wtLastStart: null,
+      wtElapsedSec: 0,
+      wtMenuOpen: false,
+      wtPopupShown: false,
+      wtOvertime: false,
+      wtLogs: []
+    };
+
+    // ★ DEV: Virtual Time Engine & Lock ★
+    let timeMultiplier = 1;
+    let virtualTime = Date.now();
+    let lastRealTime = Date.now();
+
+    $('btnUnlockDev').addEventListener('click', () => {
+       const pin = prompt("Enter DEV PIN (0217):");
+       if (pin === "0217") {
+          $('devLockGroup').style.display = 'none';
+          $('devToolsGroup').style.display = 'block';
+       } else if (pin !== null) {
+          alert("Incorrect PIN. 접근이 거부되었습니다.");
+       }
+    });
+
+    function setMultiplier(val, activeBtn) {
+      timeMultiplier = val;
+      ['btn1x', 'btn100x', 'btn1000x'].forEach(id => {
+        $(id).style.background = '#0f1016';
+      });
+      $(activeBtn).style.background = '#451a1a';
+    }
+    $('btn1x').addEventListener('click', () => setMultiplier(1, 'btn1x'));
+    $('btn100x').addEventListener('click', () => setMultiplier(100, 'btn100x'));
+    $('btn1000x').addEventListener('click', () => setMultiplier(1000, 'btn1000x'));
+
+    // ★ 동적 Breakpoint 계산 엔진 ★
+    function getBreakpoints() {
+      const l_s = parseFloat($('cfgLunchStart').value) || 0;
+      const l_d = parseFloat($('cfgLunchDur').value) || 0;
+      const d_s = parseFloat($('cfgDinnerStart').value) || 0;
+      const d_d = parseFloat($('cfgDinnerDur').value) || 0;
+
+      let breaks = [];
+      if (l_d > 0) breaks.push({ wtStart: l_s, dur: l_d * 3600 });
+      if (d_d > 0) breaks.push({ wtStart: d_s, dur: d_d * 3600 });
+      breaks.sort((a,b) => a.wtStart - b.wtStart);
+      
+      let breakpoints = [];
+      let cumElapsed = 0;
+      let cumWT = 0;
+      
+      for (let b of breaks) {
+         let workNeeded = (b.wtStart - cumWT) * 3600;
+         if (workNeeded > 0) {
+            cumElapsed += workNeeded;
+            breakpoints.push({ type: 'work', limit: cumElapsed });
+            cumWT = b.wtStart;
+         }
+         cumElapsed += b.dur;
+         breakpoints.push({ type: 'break', limit: cumElapsed });
+      }
+      breakpoints.push({ type: 'work', limit: Infinity });
+      return breakpoints;
+    }
+
+    function calculateWorkData(currentElapsedSec) {
+      let bps = getBreakpoints();
+      let workSec = 0;
+      let isBreak = false;
+      let prevLimit = 0;
+      
+      for (let bp of bps) {
+         if (currentElapsedSec <= bp.limit) {
+            if (bp.type === 'work') {
+               workSec += (currentElapsedSec - prevLimit);
+               isBreak = false;
+            } else {
+               isBreak = true;
+            }
+            break;
+         } else {
+            if (bp.type === 'work') {
+               workSec += (bp.limit - prevLimit);
+            }
+            prevLimit = bp.limit;
+         }
+      }
+      return { workSec, isBreak };
+    }
+
+    function getElapsedForWorkSec(targetWorkSec) {
+      let bps = getBreakpoints();
+      let currentWork = 0;
+      let prevLimit = 0;
+
+      for (let bp of bps) {
+         if (bp.type === 'work') {
+            let workInThisBlock = bp.limit - prevLimit;
+            if (currentWork + workInThisBlock >= targetWorkSec) {
+               return prevLimit + (targetWorkSec - currentWork);
+            }
+            currentWork += workInThisBlock;
+         }
+         prevLimit = bp.limit;
+      }
+      return prevLimit;
+    }
+
+    function compute(now, tzMode, indexing, roundMode){
+      const y = now.getUTCFullYear();
+      const passed = secondsSinceYearStartUTC(now);
+      const total = secondsInYear(y);
+      const prog = Math.max(0, Math.min(0.999999999, passed/total));
+      const sector = roundMode==="floor"? Math.floor(prog*10) : Math.round(prog*10)%10;
+      const arc    = roundMode==="floor"? Math.floor((prog*100)%10): Math.round((prog*100)%10)%10;
+      const point  = roundMode==="floor"? Math.floor((prog*1000)%10): Math.round((prog*1000)%10)%10;
+
+      let daySeconds = 0;
+      if(tzMode==="BMT"){
+        const bmt=bmtDate(now);
+        const mid=Date.UTC(bmt.getUTCFullYear(), bmt.getUTCMonth(), bmt.getUTCDate(), 0,0,0);
+        daySeconds = (bmt.getTime()-mid)/1000;
+      } else if(tzMode==="UTC"){
+        const mid=Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0,0,0);
+        daySeconds = (now.getTime()-mid)/1000;
+      } else { 
+        const localMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0,0,0).getTime();
+        daySeconds = (now.getTime()-localMid)/1000;
+      }
+
+      const rawBeat = daySeconds/86.4;
+      let beat = Math.floor(rawBeat);
+      if(indexing==="one") beat = (beat%1000)+1;
+      const beatProgress = rawBeat - Math.floor(rawBeat);
+
+      return {year:y, sector, arc, point, beat, beatProgress, progress:prog, daySeconds,
+              label:`${y}.${sector}${arc}${point}@${String(beat).padStart(3,'0')}`};
+    }
+
+    // ★ 안전한 퇴근 로직 (하드코딩 파라미터로 8.03 사태 원천 차단) ★
+    function logAndFinish(force8WT = false) {
+      let finalWtValue = "0.00";
+      const now = new Date(virtualTime);
+      const dt = compute(now, state.tzMode, state.indexing, state.roundMode);
+
+      if (force8WT) {
+         finalWtValue = "8.00"; // 팝업에서 퇴근 시 8.00 확정 박제
+      } else {
+         let currentElapsedSec = state.wtElapsedSec;
+         if (state.wtStatus === 'RUNNING') {
+           currentElapsedSec += (virtualTime - state.wtLastStart) / 1000;
+         }
+         const data = calculateWorkData(currentElapsedSec);
+         finalWtValue = (data.workSec / 3600).toFixed(2);
+      }
+      
+      state.wtLogs.push({
+        date: now.toLocaleDateString() + ' ' + now.toLocaleTimeString(),
+        deci: dt.label,
+        wt: finalWtValue
+      });
+
+      state.wtStatus = 'IDLE';
+      state.wtElapsedSec = 0;
+      state.wtLastStart = null;
+      state.wtMenuOpen = false;
+      state.wtPopupShown = false;
+      state.wtOvertime = false;
+      render();
+    }
+
+    function renderBlocks(wt, isBreak) {
+      let totalBlocks = state.wtOvertime ? 12 : 8;
+      let container = $('wtBlockContainer');
+
+      if (container.children.length !== totalBlocks) {
+         container.innerHTML = '';
+         for(let i=0; i<totalBlocks; i++) {
+            let b = document.createElement('div');
+            b.className = 'wt-block';
+            let s = document.createElement('span');
+            s.id = 'wtFill_' + i;
+            b.appendChild(s);
+            container.appendChild(b);
+         }
+      }
+
+      for(let i=0; i<totalBlocks; i++) {
+         let fillSpan = $('wtFill_' + i);
+         let blockWt = wt - i; 
+         let pct = Math.max(0, Math.min(1, blockWt)) * 100;
+         fillSpan.style.width = pct + '%';
+         
+         if (isBreak) {
+            fillSpan.style.backgroundColor = 'var(--wt-break)';
+         } else if (i >= 8) {
+            fillSpan.style.backgroundColor = 'var(--wt-overtime)';
+         } else {
+            fillSpan.style.backgroundColor = 'var(--wt-accent)';
+         }
+      }
+    }
+
+    function render(){
+      const now = new Date(virtualTime);
+      const dt = compute(now, state.tzMode, state.indexing, state.roundMode);
+
+      setText('label', dt.label);
+      setText('year', String(dt.year));
+      setText('progress', (dt.progress*100).toFixed(6)+"%");
+      setText('sector', String(dt.sector));
+      setText('arc', String(dt.arc));
+      setText('point', String(dt.point));
+      setText('beat', String(dt.beat));
+      
+      // ★ 직관적 지나간 퍼센트 적용 (Passed Time) ★
+      setText('remYear', (dt.progress * 100).toFixed(4) + '%');
+      setText('remDay', ((dt.daySeconds / 86400) * 100).toFixed(2) + '%');
+
+      setStyle('beatBar', 'width', Math.floor(dt.beatProgress*100)+'%');
+
+      setText('utc', 'UTC: '+ now.toUTCString());
+      setText('loc', 'Local: '+ now.toString());
+      setText('modeChip', state.tzMode+' mode');
+      setText('indexChip', 'Beat '+(state.indexing==='zero'?'0–999':'1–1000'));
+      
+      // WT Tracker Render
+      let currentElapsedSec = state.wtElapsedSec;
+      if (state.wtStatus === 'RUNNING') {
+        currentElapsedSec += (virtualTime - state.wtLastStart) / 1000;
+      }
+
+      if (state.wtStatus === 'IDLE') {
+        setText('wtLabel', '0.00 WT'); 
+        renderBlocks(0, false);
+        setText('wtMainBtn', 'Start WT');
+        setStyle('wtMainBtn', 'background', '#0b1510');
+        // IDLE 상태일 때 UI 문구 완전 초기화 (Pause 잔상 버그 해결)
+        setText('wtSub', 'Goal: 8.00 WT (Auto-pauses dynamically during set breaks)');
+        $('wtControls').classList.remove('open');
+      } else {
+        const data = calculateWorkData(currentElapsedSec);
+        let workSec = data.workSec;
+        let isBreak = data.isBreak;
+
+        // 🌟 8 WT 도달 시 프레임 초과 방지 및 완벽한 스냅 🌟
+        if (workSec >= 28800 && !state.wtPopupShown) {
+          state.wtPopupShown = true;
+          if (state.wtStatus === 'RUNNING') {
+            state.wtStatus = 'PAUSED';
+            state.wtElapsedSec = getElapsedForWorkSec(28800);
+            currentElapsedSec = state.wtElapsedSec;
+            workSec = 28800;
+          }
+          $('otModal').style.display = 'flex';
+        }
+
+        const wt = workSec / 3600;
+        setText('wtLabel', wt.toFixed(2) + ' WT');
+        
+        renderBlocks(wt, isBreak);
+        
+        const h = Math.floor(currentElapsedSec / 3600);
+        const m = Math.floor((currentElapsedSec % 3600) / 60);
+        const s = Math.floor(currentElapsedSec % 60);
+        
+        let statusStr = state.wtStatus === 'PAUSED' ? '[PAUSED] ' : (isBreak ? '[BREAK ☕] ' : '');
+        let goalStr = state.wtOvertime ? 'Goal: 12.00 WT (OVERTIME 🔥)' : 'Goal: 8.00 WT';
+        setText('wtSub', `${goalStr} | ${statusStr}Real Time: ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`);
+        
+        setText('wtMainBtn', state.wtMenuOpen ? 'Close Menu ▲' : 'Manage WT ⚙️');
+        setStyle('wtMainBtn', 'background', state.wtMenuOpen ? '#1a2e20' : '#12131a');
+        
+        if (state.wtMenuOpen) {
+          $('wtControls').classList.add('open');
+          if (state.wtStatus === 'PAUSED') {
+            $('wtPauseBtn').textContent = 'Resume';
+            $('wtFinishBtn').style.display = 'block';
+          } else {
+            $('wtPauseBtn').textContent = 'Pause';
+            $('wtFinishBtn').style.display = 'none';
+          }
+        } else {
+          $('wtControls').classList.remove('open');
+        }
+      }
+
+      // ★ 로그 렌더링 ★
+      const logArea = $('wtLogArea');
+      const logList = $('wtLogList');
+      if (state.wtLogs.length > 0) {
+        logArea.style.display = 'block';
+        if (logList.children.length !== state.wtLogs.length) {
+          logList.innerHTML = '';
+          [...state.wtLogs].reverse().forEach(log => {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `
+              <div>
+                <span style="color:var(--wt-accent); font-weight:bold; font-size:16px;">${log.wt} WT</span> 
+                <span class="muted mono" style="margin-left:12px; font-size:11px;">${log.deci}</span>
+              </div>
+              <div class="muted">${log.date}</div>
+            `;
+            logList.appendChild(div);
+          });
+        }
+      } else {
+        logArea.style.display = 'none';
+      }
+    }
+
+    // ★ 모달 로직 (이중 확인 및 연장근무) ★
+    let pendingForce8WT = false;
+
+    // 1. 8 WT 달성 팝업 -> 연장근무
+    $('btnOtYes').addEventListener('click', () => {
+      state.wtOvertime = true;
+      state.wtStatus = 'RUNNING';
+      state.wtLastStart = virtualTime;
+      $('otModal').style.display = 'none';
+      render();
+    });
+
+    // 1. 8 WT 달성 팝업 -> 퇴근 (이중 확인 창으로)
+    $('btnOtNo').addEventListener('click', () => {
+      $('otModal').style.display = 'none';
+      pendingForce8WT = true; // 8.00 강제 기록 플래그 활성화
+      $('confirmModal').style.display = 'flex';
+    });
+
+    // 2. 일시정지 메뉴 -> 퇴근 (이중 확인 창으로)
+    $('wtFinishBtn').addEventListener('click', () => {
+      pendingForce8WT = false; // 현재 시점 기록 플래그
+      $('confirmModal').style.display = 'flex';
+    });
+
+    // 3. 이중 확인 창 -> 최종 퇴근 승인
+    $('btnConfirmYes').addEventListener('click', () => {
+      $('confirmModal').style.display = 'none';
+      logAndFinish(pendingForce8WT);
+    });
+
+    // 3. 이중 확인 창 -> 취소
+    $('btnConfirmNo').addEventListener('click', () => {
+      $('confirmModal').style.display = 'none';
+      if (pendingForce8WT) {
+         // 만약 8 WT 팝업에서 넘어왔다가 취소했다면, 8 WT 팝업을 다시 띄워줍니다.
+         $('otModal').style.display = 'flex';
+      }
+    });
+
+    // 4. 초기화 버튼 및 모달
+    $('wtResetBtn').addEventListener('click', () => {
+      $('resetModal').style.display = 'flex';
+    });
+    $('btnResetYes').addEventListener('click', () => {
+      $('resetModal').style.display = 'none';
+      state.wtStatus = 'IDLE';
+      state.wtElapsedSec = 0;
+      state.wtLastStart = null;
+      state.wtMenuOpen = false;
+      state.wtPopupShown = false;
+      state.wtOvertime = false;
+      render();
+    });
+    $('btnResetNo').addEventListener('click', () => {
+      $('resetModal').style.display = 'none';
+    });
+
+    $('tz').addEventListener('change', e=>{state.tzMode=e.target.value; render()});
+    $('index').addEventListener('change', e=>{state.indexing=e.target.value; render()});
+    $('compact').addEventListener('change', e=>{state.compact=e.target.checked; document.body.classList.toggle('compact', state.compact); render()});
+    
+    // Setting event triggers calculation update
+    ['cfgLunchStart', 'cfgLunchDur', 'cfgDinnerStart', 'cfgDinnerDur'].forEach(id => {
+       $(id).addEventListener('change', () => { if(state.wtStatus !== 'IDLE') render(); });
+    });
+
+    let wtMainBtnClickable = true;
+    $('wtMainBtn').addEventListener('click', () => {
+      if (!wtMainBtnClickable) return;
+      wtMainBtnClickable = false;
+      setTimeout(() => { wtMainBtnClickable = true; }, 200);
+
+      if (state.wtStatus === 'IDLE') {
+        state.wtStatus = 'RUNNING';
+        state.wtLastStart = virtualTime;
+        state.wtElapsedSec = 0;
+        state.wtMenuOpen = false;
+        state.wtPopupShown = false;
+        state.wtOvertime = false;
+      } else {
+        state.wtMenuOpen = !state.wtMenuOpen;
+      }
+      render();
+    });
+
+    $('wtPauseBtn').addEventListener('click', () => {
+      if (state.wtStatus === 'RUNNING') {
+        state.wtStatus = 'PAUSED';
+        state.wtElapsedSec += (virtualTime - state.wtLastStart) / 1000;
+      } else if (state.wtStatus === 'PAUSED') {
+        state.wtStatus = 'RUNNING';
+        state.wtLastStart = virtualTime;
+      }
+      render();
+    });
+
+    // 엔진 루프
+    setInterval(() => { 
+      const currentRealTime = Date.now();
+      const delta = currentRealTime - lastRealTime;
+      virtualTime += delta * timeMultiplier;
+      lastRealTime = currentRealTime;
+      render(); 
+    }, 100);
+
+    render();
+  </script>
+</body>
+</html>
